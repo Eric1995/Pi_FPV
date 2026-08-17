@@ -1,0 +1,3 @@
+[submodule "third_party/zfec"]
+	path = third_party/zfec
+	url = https://github.com/tahoe-lafs/zfec.git

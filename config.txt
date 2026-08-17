@@ -1,0 +1,88 @@
+# ============================================================
+# pifpv 天空端配置文件
+# 格式: KEY=VALUE，'#' 开头为注释
+# 修改后重启 FPV 进程生效；运行中改动可用控制命令热更新并 --persist 写回
+# ============================================================
+
+# ---------------- 摄像头 (Camera) ----------------
+# HDR: 0=off 1=auto
+CAMERA_HDR=1
+# 水平翻转 0/1
+CAMERA_HFLIP=0
+# 垂直翻转 0/1
+CAMERA_VFLIP=0
+# 测光模式: 1=中央 2=点 3=矩阵
+CAMERA_METERING=1
+# 曝光时间(us)，0=自动
+CAMERA_EXPOSURE_US=0
+# 模拟增益，0=自动
+CAMERA_GAIN=0
+# ROI 数字变焦: "x,y,w,h" 相对坐标(0~1)，空=全帧
+CAMERA_ROI=
+
+# ---------------- 双视频链路 ----------------
+# STREAM1 = 图传路(低分辨率低码率)。
+#   一定不可以关闭: 代码会强制忽略 STREAM1_ENABLED=0
+STREAM1_ENABLED=1
+STREAM1_WIDTH=854
+STREAM1_HEIGHT=480
+STREAM1_FPS=25
+STREAM1_BITRATE=2000000
+STREAM1_GOP=30
+
+# STREAM2 = 存储路(高分辨率高码率)，保存到本地 SD 卡，可关闭。
+#   若需要高分辨率图传: 把 STREAM2_ENABLED 设为 0
+#   (树莓派性能有限，无法同时支撑两路高分辨率)
+#   1920x1080 为存储路实际输出(编码器 bcm2835-codec 上限 1920x1920);
+#   sensor 运行在 2304x1296 2x2 binning 全画幅模式, 快速抓拍可直接取视频帧(零切换)
+STREAM2_ENABLED=1
+STREAM2_WIDTH=1920
+STREAM2_HEIGHT=1080
+STREAM2_FPS=25
+STREAM2_BITRATE=12000000
+STREAM2_GOP=30
+
+# 硬件编码器设备 (v4l2_m2m, 两路共用)
+ENCODER_DEVICE=/dev/video11
+
+# ---------------- 网络 (单 UDP 端口) ----------------
+# 服务器地址: 公网 IP 或域名(代码用 getaddrinfo 解析)
+NETWORK_SERVER_ADDR=your.server.example.com
+# 服务器 UDP 端口 (FPV 主动发出)
+NETWORK_SERVER_PORT=5000
+# 本地 UDP 端口 (服务器原路返回的控制/统计/遥控数据收在这)
+NETWORK_LOCAL_PORT=5001
+# UDP 数据报最大字节数(含外层帧头)
+NETWORK_MTU=1400
+
+# ---------------- ZFEC 前向纠错 (初值) ----------------
+# fec_k: 每组数据块数
+FEC_K=10
+# fec_m: 每组总块数(数据+冗余)，m-k 即冗余块数
+FEC_M=12
+# 自适应冗余上限(丢包严重时最高加到这，再高就触发编码器降码率/帧率)
+FEC_M_MAX=14
+
+# ---------------- 飞控串口 (MAVLink 双向透传) ----------------
+# 串口设备: Zero 2W 用 ttyAMA0 (需 config.txt 板级配置 enable_uart=1 并关蓝牙)
+UART_DEVICE=/dev/ttyAMA0
+# 波特率 (ArduPilot 常用 115200 / 57600)
+UART_BAUDRATE=115200
+
+# ---------------- 抓拍 (照片) ----------------
+# 照片保存目录 (DNG + JPEG)
+PHOTO_DIR=/data/photos
+
+# ---------------- 本地存储路视频 ----------------
+# 存储路 H.264 视频文件路径(目录不存在时自动创建)
+STORAGE_FILE=/data/storage.h264
+
+# ---------------- 遥测 ----------------
+# 遥测上报周期(ms)，兼作 NAT 保活出向流量，建议 >= 1000
+TELEMETRY_INTERVAL_MS=1000
+
+# ---------------- 守护进程 ----------------
+# FPV 进程心跳周期(ms)，看门狗超时阈值 = 2~3 倍此值
+DAEMON_HEARTBEAT_MS=1000
+# 快速重启上限(防止崩溃循环打爆系统)
+DAEMON_MAX_RESTARTS=5
